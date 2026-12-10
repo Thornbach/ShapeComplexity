@@ -27,7 +27,7 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Command {
-    /// Measure EA, MC, blade elongation and petiole length for leaf images; one CSV row per leaf. Optionally writes a
+    /// Measure EA, MC, blade elongation, petiole length, leaf area, circularity, shape index and FD for leaf images; one CSV row per leaf. Optionally writes a
     /// Fig. 1-style picture and the curves of each leaf, and the EA-MC morphospace.
     Measure {
         /// Image files or folders (png, jpg, jpeg, tif, tiff, bmp).

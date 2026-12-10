@@ -88,13 +88,21 @@ Files that fail are reported on standard error and left out of the table; the ex
 | `elongation` | major/minor axis ratio of the blade |
 | `petiole_len` | petiole length / √A (0 = none found) |
 | `sqrtA_native` | √A of the leaf in the input image, px |
+| `leaf_area_px` | leaf area: pixels of the leaf in the input image (= `sqrtA_native`²), petiole included |
+| `circularity` | 4πA / P² of the blade without petiole (1 = disk) |
+| `shape_index` | longest chord of the blade outline / its width across that chord (1 = disk) |
+| `FD` | box-counting fractal dimension of the blade outline (box sizes 2–256 px at √A = 1,000 px) |
 | `EA_flag`, `MC_flag` | `ok`, `below_recommended` or `not_resolved` |
 | `mask_source` | the rule applied to the image: `alpha` or `dark` |
 | `version` | ShapeComplexity version |
 
 Optional columns: with `--all-leaves`, `leaf` (1, 2, …), `leaf_x` and `leaf_y` (centre of the region in input
 pixels, 0 = left/top edge of the image) follow `file`; with `--px-per-mm`, `area_mm2` (pixels of the measured
-region, petiole included, / scale²) follows `sqrtA_native`.
+region, petiole included, / scale²) follows `leaf_area_px`.
+
+`circularity`, `shape_index` and `FD` are classic descriptors, given for comparison with earlier studies. They are
+measured on the same petiole-free, normalised blade as EA and MC, from its pixel outline (not smoothed).
+Circularity therefore depends a little on image size (about 3 % between √A = 600 and 1,200 px on a test leaf).
 
 ### Pictures and curves
 

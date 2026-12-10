@@ -203,7 +203,10 @@ fn results_row() {
     let header: Vec<&str> = CSV_HEADER.split(',').collect();
     assert_eq!(
         header,
-        ["file", "EA", "MC", "elongation", "petiole_len", "sqrtA_native", "EA_flag", "MC_flag", "mask_source", "version"]
+        [
+            "file", "EA", "MC", "elongation", "petiole_len", "sqrtA_native", "leaf_area_px", "circularity", "shape_index",
+            "FD", "EA_flag", "MC_flag", "mask_source", "version",
+        ]
     );
     assert!(row.starts_with("\"a,b/leaf.png\",NA,NA,"), "{row}");
     assert!(row.ends_with(&format!(",not_resolved,not_resolved,dark,{}", env!("CARGO_PKG_VERSION"))), "{row}");
@@ -378,7 +381,8 @@ fn optional_columns() {
     let cols = Columns { leaves: true, px_per_mm: Some(20.0) };
     assert_eq!(
         cols.header(),
-        "file,leaf,leaf_x,leaf_y,EA,MC,elongation,petiole_len,sqrtA_native,area_mm2,EA_flag,MC_flag,mask_source,version"
+        "file,leaf,leaf_x,leaf_y,EA,MC,elongation,petiole_len,sqrtA_native,leaf_area_px,area_mm2,circularity,shape_index,FD,\
+         EA_flag,MC_flag,mask_source,version"
     );
     let img = render(&polar(5.0, 0.2, 0.0, 0.0), 300.0);
     let path = save_dark(&img, "cols");
@@ -387,13 +391,16 @@ fn optional_columns() {
     let _ = std::fs::remove_file(&path);
     let row = cols.row("leaf.png", &leaves[0]);
     let f: Vec<&str> = row.split(',').collect();
-    assert_eq!(f.len(), 14);
-    assert_eq!(f[12], "dark");
+    assert_eq!(f.len(), 18);
+    assert_eq!(f[16], "dark");
     assert_eq!(f[1], "1");
-    assert_eq!(f[9].parse::<f64>().unwrap(), leaves[0].px as f64 / 400.0);
+    assert_eq!(f[10].parse::<f64>().unwrap(), leaves[0].px as f64 / 400.0);
+    assert_eq!(f[9].parse::<f64>().unwrap(), leaves[0].px as f64); // leaf_area_px = pixels of the region [D277]
     assert_eq!(Columns::default().row("leaf.png", &default[0]), csv_row("leaf.png", &default[0].measurement, MaskSource::Dark));
     // the same leaf, with and without the option: identical values
-    assert_eq!(f[4..9].join(","), csv_row("x", &default[0].measurement, MaskSource::Dark).split(',').skip(1).take(5).collect::<Vec<_>>().join(","));
+    let plain: Vec<String> = csv_row("x", &default[0].measurement, MaskSource::Dark).split(',').map(String::from).collect();
+    assert_eq!(f[4..10].join(","), plain[1..7].join(","));
+    assert_eq!(f[11..14].join(","), plain[7..10].join(","));
 }
 
 // --- export (D118, D119): drawing and tables only, no value changes -----------------------------------------------
@@ -473,4 +480,44 @@ fn morphospace_counts_leaves_without_values() {
     let svg = morphospace_svg(&many, Some("g3"));
     assert_eq!(svg.matches("fill=\"#2a78d6\"").count(), 2); // the point and its legend key
     assert!(svg.contains("other subfolders (4)"));
+}
+
+// --- classic descriptors (D270 (2), D277): circularity, shape index, FD and leaf area ------------------------------
+#[test]
+fn classic_descriptors_on_synthetic_shapes() {
+    // disk: circularity near 1 (the pixel outline is a little longer than the circle), shape index 1, FD 1
+    let disk = run(&polar(0.0, 0.0, 0.0, 0.0), 1000.0);
+    println!("disk: circularity {} shape index {} FD {}", disk.circularity, disk.shape_index, disk.fd);
+    assert!(disk.circularity > 0.85 && disk.circularity <= 1.0);
+    assert!((disk.shape_index - 1.0).abs() < 0.02);
+    assert!((disk.fd - 1.0).abs() < 0.05);
+    // ellipses: shape index = aspect ratio, circularity falls as they get longer
+    let mut last = f64::INFINITY;
+    for a in [1.5, 2.0, 3.0] {
+        let m = run(&ellipse(a), 1000.0);
+        println!("ellipse {a}: circularity {} shape index {}", m.circularity, m.shape_index);
+        assert!((m.shape_index / a - 1.0).abs() < 0.02, "ellipse {a}");
+        assert!(m.circularity < last);
+        last = m.circularity;
+    }
+    // teeth: circularity falls and FD rises with tooth depth
+    let circle = polar(0.0, 0.0, 0.0, 0.0);
+    let t: Vec<Measurement> = [0.0, 0.01, 0.02, 0.04].iter().map(|d| run(&arc_teeth(&circle, *d), 1000.0)).collect();
+    let (ci, fd): (Vec<f64>, Vec<f64>) = t.iter().map(|m| (m.circularity, m.fd)).unzip();
+    println!("teeth: circularity {ci:?} FD {fd:?}");
+    assert!(ci.windows(2).all(|w| w[1] < w[0]), "{ci:?}");
+    assert!(fd.windows(2).all(|w| w[1] > w[0]), "{fd:?}");
+    // size: the same lobed, toothed leaf drawn at two sizes gives nearly the same values (all on the normalised mask)
+    let leaf = polar(5.0, 0.2, 40.0, 0.02);
+    let (s, b) = (run(&leaf, 600.0), run(&leaf, 1200.0));
+    println!("size 600 / 1200: circularity {} / {} shape index {} / {} FD {} / {}", s.circularity, b.circularity,
+             s.shape_index, b.shape_index, s.fd, b.fd);
+    for (x, y) in [(s.shape_index, b.shape_index), (s.fd, b.fd)] {
+        assert!((x / y - 1.0).abs() < 0.02);
+    }
+    // F280 (s100): circularity uses the unsmoothed pixel outline, so it depends on image size: here 0.572 at 600 px vs
+    // 0.591 at 1,200 px (3.3 %; the 2 % bound set before the run failed). Kept as defined in the paper; bound 5 %.
+    assert!(s.circularity < b.circularity && (s.circularity / b.circularity - 1.0).abs() < 0.05);
+    // leaf area = pixels of the leaf in the input image = sqrtA_native^2
+    assert_eq!(b.leaf_area_px, (b.sqrt_a_native * b.sqrt_a_native).round());
 }

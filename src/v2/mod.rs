@@ -5,6 +5,7 @@
 // scikit-image 0.24.0, NumPy 1.26.4); the rules are written down in PORTING.md of the analysis archive.
 // Acceptance: |difference| <= 1e-9 for EA, MC, elongation and petiole length on every check mask.
 
+pub mod classic;
 pub mod contour;
 pub mod fill;
 pub mod mask;
@@ -388,6 +389,15 @@ pub struct Measurement {
     pub petiole_len: f64,
     /// sqrt(leaf area) in px before normalisation (NaN if unknown).
     pub sqrt_a_native: f64,
+    /// Leaf area: pixels of the largest leaf region in the input image (= sqrt_a_native^2; NaN if unknown).
+    /// [D270 (2), D277]
+    pub leaf_area_px: f64,
+    /// Circularity 4 pi A / P^2 of the petiole-free lamina L' (classic descriptor, `classic.rs`).
+    pub circularity: f64,
+    /// Shape index of L': longest chord / extent orthogonal to it (classic descriptor).
+    pub shape_index: f64,
+    /// Box-counting fractal dimension of the outline of L' (classic descriptor).
+    pub fd: f64,
     pub ea_flag: Flag,
     pub mc_flag: Flag,
 }
@@ -430,7 +440,21 @@ pub fn measure_normalised_traced(m: &Mask, native: Option<f64>) -> (Measurement,
     let ea = if ea_flag != Flag::NotResolved { metrics::edge_amount_from_profile(&h, &bl) } else { f64::NAN };
     let e = if mc_flag != Flag::NotResolved { metrics::error_curve(&white) } else { Vec::new() };
     let mc = if mc_flag != Flag::NotResolved { metrics::macro_complexity_from_curve(&e) } else { f64::NAN };
-    let meas = Measurement { ea, mc, elongation, petiole_len, sqrt_a_native: native.unwrap_or(f64::NAN), ea_flag, mc_flag };
+    let (circularity, shape_index, fd) = classic::lamina_descriptors(&lp);
+    let leaf_area_px = native.map_or(f64::NAN, |n| (n * n).round());
+    let meas = Measurement {
+        ea,
+        mc,
+        elongation,
+        petiole_len,
+        sqrt_a_native: native.unwrap_or(f64::NAN),
+        leaf_area_px,
+        circularity,
+        shape_index,
+        fd,
+        ea_flag,
+        mc_flag,
+    };
     let trace = Trace { norm: m.clone(), lp, outline: c, blade_line: bl, margin_profile: h, error_curve: e, white, placement: None };
     (meas, trace)
 }

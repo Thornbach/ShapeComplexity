@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Four classic shape descriptors in every results row, after `sqrtA_native` [D270 (2), D277]: `leaf_area_px`
+  (pixels of the leaf in the input image), and, on the petiole-free normalised blade L' that EA and MC see,
+  `circularity` (4πA / P²), `shape_index` (longest chord / width across it) and `FD` (box-counting fractal
+  dimension). `src/v2/classic.rs`; `Measurement` gains `leaf_area_px`, `circularity`, `shape_index`, `fd`.
+  Definitions copy the paper's reference script (`analysis/paperA/aggregates.py`): the outline is the 0.5 contour of
+  the *unsmoothed* blade padded by 2 px; FD uses box sizes 2, 4, 7, 16, 32, 64, 127 and 256 px (the reference's
+  `geomspace(2, 256, 8)` rounded down; 7 and 127, not 8 and 128), boxes anchored at the frame's corner.
+- GUI: leaf area (px), circularity, shape index and FD in the results panel.
+- Tests: `classic_descriptors_on_synthetic_shapes` (disk, ellipses, teeth, two image sizes);
+  `classic_descriptors_match_reference` against `tests/fixtures/public/leaves/classic.csv` (221 masks, made by
+  `analysis/v2/export_classic_fixture.py`; all within 1e-9).
+
+### Changed
+- Results table: four new columns; `area_mm2` (with `--px-per-mm`) now follows `leaf_area_px`. EA, MC and all
+  other values are unchanged (fixture tests bit-identical).
+
+### Notes
+- Shape index: where two chords tie for the longest (symmetric shapes, float-level ties), the chord taken depends
+  on the order of the hull vertices. On the paper's 2,646 masks, 2 differ from the reference (0.013 % and 0.096 %).
+- Circularity uses the pixel outline, so it depends a little on image size (3.3 % between √A = 600 and 1,200 px
+  on a synthetic lobed, toothed leaf; shape index and FD < 0.1 %).
+
 ## 2.0.0 (2026-10-27)
 
 v2.0.0 replaces the v1 method. The numbers of v1.0.0 cannot be reproduced with this version; use v1.0.0

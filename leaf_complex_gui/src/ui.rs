@@ -343,9 +343,13 @@ pub fn render_results_panel(ui: &mut egui::Ui, state: &Arc<Mutex<AppState>>) {
         row("Elongation", num(m.elongation, 3), "Major / minor axis ratio of the blade");
         row("Petiole length", num(m.petiole_len, 3), "Fraction of √A; 0 = no petiole found");
         row("√A native", format!("{} px", num(m.sqrt_a_native, 1)), "Square root of the leaf area before normalisation");
+        row("Leaf area", format!("{} px", num(m.leaf_area_px, 0)), "Pixels of the largest leaf region in the image; petiole included");
         if let Some(k) = g.px_per_mm {
             row("Leaf area", format!("{:.2} mm²", r.px as f64 / (k * k)), "Pixels of the measured region / (px per mm)²; petiole included");
         }
+        row("Circularity", num(m.circularity, 3), "4πA / P² of the blade without petiole; 1 = disk (classic descriptor)");
+        row("Shape index", num(m.shape_index, 3), "Longest chord / width across it, blade without petiole; 1 = disk (classic descriptor)");
+        row("Fractal dimension", num(m.fd, 3), "Box counting on the outline of the blade without petiole (classic descriptor)");
         row("EA flag", m.ea_flag.as_str().to_string(), "From √A native: < 250 px not resolved, < 500 px below recommended");
         row("MC flag", m.mc_flag.as_str().to_string(), "From √A native: < 250 px not resolved");
         row(

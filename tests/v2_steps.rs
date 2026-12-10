@@ -248,3 +248,33 @@ fn leaf_values() {
     eprintln!("leaf_values: {} masks, max |difference| {worst:.1e}", rows.len());
     assert!(bad.is_empty(), "leaf values differ: {bad:#?}");
 }
+
+/// [D270 (2), D277] Classic descriptors of L' against the Python reference (`analysis/paperA/aggregates.py`, via
+/// `analysis/v2/export_classic_fixture.py`): relative difference <= 1e-9. Where two chords tie for the longest
+/// (`chord_tie` = 1), the shape index depends on the order of the hull vertices; there the test allows 1e-2 and counts
+/// the leaves outside 1e-9.
+#[test]
+fn classic_descriptors_match_reference() {
+    use shapecomplexity::v2::classic::lamina_descriptors;
+    let Some(fx) = fixtures() else { return };
+    let (head, rows) = read_table(&fx.join("leaves/classic.csv"));
+    let key = column(&head, &rows, "key");
+    let refs: Vec<[f64; 3]> = (0..rows.len())
+        .map(|i| ["circularity", "shape_index", "FD"].map(|c| num(&column(&head, &rows, c)[i])))
+        .collect();
+    let tie = column(&head, &rows, "chord_tie");
+    let mut tied_off = 0;
+    for i in 0..rows.len() {
+        let lp = read_mask(&fx.join("leaves").join(&key[i]).join("lp.png"));
+        let (ci, si, fd) = lamina_descriptors(&lp);
+        let rel = |a: f64, b: f64| (a - b).abs() / b.abs();
+        assert!(rel(ci, refs[i][0]) <= 1e-9, "{} circularity {ci} vs {}", key[i], refs[i][0]);
+        assert!(rel(fd, refs[i][2]) <= 1e-9, "{} FD {fd} vs {}", key[i], refs[i][2]);
+        let tol = if tie[i] == "1" { 1e-2 } else { 1e-9 };
+        assert!(rel(si, refs[i][1]) <= tol, "{} shape index {si} vs {}", key[i], refs[i][1]);
+        if rel(si, refs[i][1]) > 1e-9 {
+            tied_off += 1;
+        }
+    }
+    println!("{} leaves; shape index outside 1e-9 (tied longest chord): {tied_off}", rows.len());
+}

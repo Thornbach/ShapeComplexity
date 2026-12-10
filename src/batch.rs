@@ -243,14 +243,16 @@ pub fn write_file(path: &Path, text: &str) -> Result<(), String> {
 }
 
 /// Header of the results table.
-pub const CSV_HEADER: &str = "file,EA,MC,elongation,petiole_len,sqrtA_native,EA_flag,MC_flag,mask_source,version";
+/// [D270 (2), D277] `leaf_area_px`, `circularity`, `shape_index`, `FD` added after `sqrtA_native` (classic descriptors).
+pub const CSV_HEADER: &str =
+    "file,EA,MC,elongation,petiole_len,sqrtA_native,leaf_area_px,circularity,shape_index,FD,EA_flag,MC_flag,mask_source,version";
 
 /// Optional columns of the results table (D116); the default has none.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Columns {
     /// `leaf`, `leaf_x`, `leaf_y` after `file` (all leaves of an image measured).
     pub leaves: bool,
-    /// `area_mm2` after `sqrtA_native`: pixels of the measured region / px_per_mm^2.
+    /// `area_mm2` after `leaf_area_px`: pixels of the measured region / px_per_mm^2.
     pub px_per_mm: Option<f64>,
 }
 
@@ -258,7 +260,7 @@ impl Columns {
     pub fn header(&self) -> String {
         let mut h: Vec<&str> = CSV_HEADER.split(',').collect();
         if self.px_per_mm.is_some() {
-            h.insert(6, "area_mm2");
+            h.insert(7, "area_mm2");
         }
         if self.leaves {
             h.splice(1..1, ["leaf", "leaf_x", "leaf_y"]);
@@ -311,10 +313,11 @@ fn table_row(
     if let Some((i, c)) = leaf {
         f.extend([i.to_string(), num(c[0]), num(c[1])]);
     }
-    f.extend([num(m.ea), num(m.mc), num(m.elongation), num(m.petiole_len), num(m.sqrt_a_native)]);
+    f.extend([num(m.ea), num(m.mc), num(m.elongation), num(m.petiole_len), num(m.sqrt_a_native), num(m.leaf_area_px)]);
     if let Some(a) = area {
         f.push(num(a));
     }
+    f.extend([num(m.circularity), num(m.shape_index), num(m.fd)]);
     f.extend([m.ea_flag.as_str(), m.mc_flag.as_str(), source.as_str(), VERSION].map(String::from));
     f.join(",")
 }
