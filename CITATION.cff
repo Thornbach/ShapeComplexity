@@ -7,11 +7,13 @@ abstract: >-
   extra length of the margin profile around a smoothed blade line, which grows
   with teeth; and macro-shape complexity (MC), the summed log excess of
   elliptic Fourier fitting errors of the whitened blade line over a tolerance,
-  which grows with lobes. It also reports blade elongation and petiole length.
-  Version 2.0.0 replaces the entropy-based metrics of version 1.0.0.
+  which grows with lobes. It also reports blade elongation, petiole length and
+  four classic descriptors (leaf area, circularity, shape index, fractal
+  dimension). Version 2.0.0 replaced the entropy-based metrics of version 1.0.0;
+  version 2.1.0 adds the classic descriptors and leaves all other values unchanged.
 type: software
-version: 2.0.0
-date-released: "2026-10-27"
+version: 2.1.0
+date-released: "2026-12-10"
 license: MIT
 repository-code: "https://github.com/Thornbach/ShapeComplexity"
 doi: "10.5281/zenodo.22113804"
@@ -74,7 +76,7 @@ authors:
 preferred-citation:
   type: article
   status: in-preparation
-  title: "Separating teeth from lobes in leaf outlines: edge amount and macro-shape complexity"
+  title: "ShapeComplexity: two metrics that separate leaf teeth from overall leaf shape"
   year: 2026
   authors:
     - given-names: Tobias

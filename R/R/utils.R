@@ -28,7 +28,7 @@ STOP <- R_STAR / 8
 FLOOR_MIN <- 250
 FLOOR_EA <- 500
 
-VERSION <- "2.0.0"
+VERSION <- "2.1.0"
 
 # Sum in NumPy's order (`np.sum` on a contiguous f64 array): blocks of 8192 added in order,
 # each block summed pairwise. R's `sum()` accumulates in long double, which differs in the last bits.

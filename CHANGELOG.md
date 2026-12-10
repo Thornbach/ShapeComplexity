@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 (2026-12-10)
+
+Adds four classic shape descriptors to every results row (Rust tool and R package). EA, MC and all other values are
+unchanged from 2.0.0.
 
 ### Added
 - Four classic shape descriptors in every results row, after `sqrtA_native` [D270 (2), D277]: `leaf_area_px`
@@ -11,6 +14,9 @@
   the *unsmoothed* blade padded by 2 px; FD uses box sizes 2, 4, 7, 16, 32, 64, 127 and 256 px (the reference's
   `geomspace(2, 256, 8)` rounded down; 7 and 127, not 8 and 128), boxes anchored at the frame's corner.
 - GUI: leaf area (px), circularity, shape index and FD in the results panel.
+- R package: the same four values, in `measure()`, `measure_normalised()` and `measure_files()` (same columns as the
+  Rust table); `R/R/classic.R`, a port of `classic.rs` (same hull and summation order, so R equals Rust). Test
+  `test-classic.R` (fixtures, synthetic shapes, column order).
 - Tests: `classic_descriptors_on_synthetic_shapes` (disk, ellipses, teeth, two image sizes);
   `classic_descriptors_match_reference` against `tests/fixtures/public/leaves/classic.csv` (221 masks, made by
   `analysis/v2/export_classic_fixture.py`; all within 1e-9).

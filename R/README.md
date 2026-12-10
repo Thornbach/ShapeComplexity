@@ -1,7 +1,7 @@
 # shapecomplexity (R package)
 
-Edge amount (EA) and macro-shape complexity (MC) of leaf outlines, plus blade elongation and petiole length,
-in pure R. It implements the same method as the ShapeComplexity program (Rust) in the parent folder.
+Edge amount (EA) and macro-shape complexity (MC) of leaf outlines, plus blade elongation, petiole length and
+four classic descriptors (leaf area, circularity, shape index, fractal dimension), in pure R. It implements the same method as the ShapeComplexity program (Rust) in the parent folder.
 Both are ports of the Python reference implementation used for the paper. Each step copies the exact
 library algorithm of the reference, so all three give the same numbers (|difference| ≤ 10⁻⁹).
 
@@ -20,7 +20,8 @@ Dependencies: `png` (reading images) and `nabor` (exact nearest neighbours). Tes
 ```r
 library(shapecomplexity)
 
-# one row per image: file, EA, MC, elongation, petiole_len, sqrtA_native, EA_flag, MC_flag, mask_source, version
+# one row per image: file, EA, MC, elongation, petiole_len, sqrtA_native, leaf_area_px, circularity,
+# shape_index, FD, EA_flag, MC_flag, mask_source, version
 measure_files(c("leaf1.png", "leaf2.png"))
 
 # or step by step

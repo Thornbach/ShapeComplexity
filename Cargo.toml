@@ -1,6 +1,6 @@
 [package]
 name = "shapecomplexity"
-version = "2.0.0"
+version = "2.1.0"
 edition = "2021"
 authors = ["Tobias Trauden <ToTrauden@proton.me>"]
 description = "Edge amount (EA) and macro-shape complexity (MC) of leaf outlines and other biological shapes from images"

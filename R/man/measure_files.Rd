@@ -15,6 +15,6 @@ measure_files(paths, mask_source = c("auto", "alpha", "dark"))
 A data frame.
 }
 \description{
-One row per image: file, EA, MC, elongation, petiole_len, sqrtA_native, EA_flag, MC_flag, mask_source,
-version (the columns of the ShapeComplexity program).
+One row per image: file, EA, MC, elongation, petiole_len, sqrtA_native, leaf_area_px, circularity,
+shape_index, FD, EA_flag, MC_flag, mask_source, version (the columns of the ShapeComplexity program).
 }

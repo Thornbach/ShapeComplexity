@@ -14,9 +14,17 @@ measure_normalised(m, native = NULL, trace = FALSE)
 \item{trace}{If TRUE, also return the intermediate stages.}
 }
 \value{
-A list with EA, MC, elongation, petiole_len, sqrtA_native, EA_flag, MC_flag; with `trace = TRUE`
-  also lp (mask after petiole removal), outline, blade_line, margin_profile, error_curve, white.
+A list with EA, MC, elongation, petiole_len, sqrtA_native, leaf_area_px, circularity, shape_index, FD,
+  EA_flag, MC_flag; with `trace = TRUE` also lp (mask after petiole removal), outline, blade_line,
+  margin_profile, error_curve, white.
 }
 \description{
 Measure a normalised leaf mask
+}
+\details{
+The classic descriptors are measured on the petiole-free lamina L' in the normalised frame:
+  circularity = 4 pi A / P^2 (A = pixels of L', P = length of its unsmoothed 0.5 contour; it depends a little on
+  the image size, about 3 % between sqrt(A) = 600 and 1,200 px on a lobed, toothed leaf), shape index = longest
+  chord / extent of the outline orthogonal to it, FD = box-counting dimension of the outline pixels (boxes of 2,
+  4, 7, 16, 32, 64, 127, 256 px). leaf_area_px = pixels of the leaf in the input image (sqrtA_native^2).
 }

@@ -1,10 +1,10 @@
 {
   "title": "ShapeComplexity: edge amount and macro-shape complexity of leaf outlines",
-  "description": "<p>ShapeComplexity is a Rust tool (command line, GUI and library) that measures two properties of a leaf outline from an image mask. <strong>Edge amount (EA)</strong> is the extra length of the margin profile around a smoothed blade line; it grows with teeth. <strong>Macro-shape complexity (MC)</strong> sums the log excess of elliptic Fourier fitting errors of the whitened blade line over a tolerance; it grows with lobes. It also reports blade elongation and petiole length.</p><p>Version 2.0.0 replaces the entropy-based metrics of version 1.0.0. It accompanies the manuscript &quot;Separating teeth from lobes in leaf outlines: edge amount and macro-shape complexity&quot; (in preparation).</p>",
+  "description": "<p>ShapeComplexity is a Rust tool (command line, GUI and library) that measures two properties of a leaf outline from an image mask. <strong>Edge amount (EA)</strong> is the extra length of the margin profile around a smoothed blade line; it grows with teeth. <strong>Macro-shape complexity (MC)</strong> sums the log excess of elliptic Fourier fitting errors of the whitened blade line over a tolerance; it grows with lobes. It also reports blade elongation, petiole length and four classic descriptors (leaf area, circularity, shape index, fractal dimension).</p><p>Version 2.0.0 replaced the entropy-based metrics of version 1.0.0; version 2.1.0 adds the classic descriptors and leaves all other values unchanged. It accompanies the manuscript &quot;ShapeComplexity: two metrics that separate leaf teeth from overall leaf shape&quot; (in preparation).</p>",
   "upload_type": "software",
   "access_right": "open",
   "license": "MIT",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "language": "eng",
   "keywords": [
     "leaf shape",

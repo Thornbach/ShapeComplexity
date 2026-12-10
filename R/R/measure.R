@@ -100,8 +100,14 @@ flags <- function(native) {
 #' @param m Normalised logical mask (as returned by [normalise()]).
 #' @param native sqrt(leaf area) in px before normalisation, for the resolution flags; NULL if unknown.
 #' @param trace If TRUE, also return the intermediate stages.
-#' @return A list with EA, MC, elongation, petiole_len, sqrtA_native, EA_flag, MC_flag; with `trace = TRUE`
-#'   also lp (mask after petiole removal), outline, blade_line, margin_profile, error_curve, white.
+#' @return A list with EA, MC, elongation, petiole_len, sqrtA_native, leaf_area_px, circularity, shape_index, FD,
+#'   EA_flag, MC_flag; with `trace = TRUE` also lp (mask after petiole removal), outline, blade_line,
+#'   margin_profile, error_curve, white.
+#' @details The classic descriptors are measured on the petiole-free lamina L' in the normalised frame:
+#'   circularity = 4 pi A / P^2 (A = pixels of L', P = length of its unsmoothed 0.5 contour; it depends a little on
+#'   the image size, about 3 % between sqrt(A) = 600 and 1,200 px on a lobed, toothed leaf), shape index = longest
+#'   chord / extent of the outline orthogonal to it, FD = box-counting dimension of the outline pixels (boxes of 2,
+#'   4, 7, 16, 32, 64, 127, 256 px). leaf_area_px = pixels of the leaf in the input image (sqrtA_native^2).
 #' @export
 measure_normalised <- function(m, native = NULL, trace = FALSE) {
   pet <- remove_petiole(m)
@@ -113,8 +119,12 @@ measure_normalised <- function(m, native = NULL, trace = FALSE) {
   ea <- if (fl[1L] != "not_resolved") edge_amount_from_profile(h, b$blade_line) else NaN
   e <- if (fl[2L] != "not_resolved") error_curve(wh$white) else numeric(0)
   mc <- if (fl[2L] != "not_resolved") macro_complexity_from_curve(e) else NaN
+  cl <- lamina_descriptors(lp) # [D270 (2), D277] classic descriptors of L'
   out <- list(EA = ea, MC = mc, elongation = wh$elongation, petiole_len = pet$petiole_len,
-              sqrtA_native = if (is.null(native)) NaN else native, EA_flag = fl[1L], MC_flag = fl[2L])
+              sqrtA_native = if (is.null(native)) NaN else native,
+              leaf_area_px = if (is.null(native)) NaN else round(native * native),
+              circularity = cl[["circularity"]], shape_index = cl[["shape_index"]], FD = cl[["FD"]],
+              EA_flag = fl[1L], MC_flag = fl[2L])
   if (trace) {
     out <- c(out, list(lp = lp, outline = b$outline, blade_line = b$blade_line, margin_profile = h,
                        error_curve = e, white = wh$white))
@@ -139,8 +149,8 @@ measure <- function(raw, trace = FALSE) {
 
 #' Measure leaf images
 #'
-#' One row per image: file, EA, MC, elongation, petiole_len, sqrtA_native, EA_flag, MC_flag, mask_source,
-#' version (the columns of the ShapeComplexity program).
+#' One row per image: file, EA, MC, elongation, petiole_len, sqrtA_native, leaf_area_px, circularity,
+#' shape_index, FD, EA_flag, MC_flag, mask_source, version (the columns of the ShapeComplexity program).
 #'
 #' @param paths PNG files.
 #' @param mask_source See [read_mask()].
@@ -153,7 +163,8 @@ measure_files <- function(paths, mask_source = c("auto", "alpha", "dark")) {
     r <- measure(m)
     if (is.null(r)) stop(p, ": no leaf pixels")
     data.frame(file = basename(p), EA = r$EA, MC = r$MC, elongation = r$elongation, petiole_len = r$petiole_len,
-               sqrtA_native = r$sqrtA_native, EA_flag = r$EA_flag, MC_flag = r$MC_flag,
+               sqrtA_native = r$sqrtA_native, leaf_area_px = r$leaf_area_px, circularity = r$circularity,
+               shape_index = r$shape_index, FD = r$FD, EA_flag = r$EA_flag, MC_flag = r$MC_flag,
                mask_source = attr(m, "mask_source"), version = VERSION)
   })
   do.call(rbind, rows)
